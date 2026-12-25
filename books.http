@@ -1,0 +1,92 @@
+@baseUrl = http://localhost:3000/v1/books
+
+### 1. GET รายการพร้อม pagination (200)
+GET {{baseUrl}}?page=1&limit=10
+
+### 2. GET กรองตามหมวดหมู่ (200)
+GET {{baseUrl}}?category=database&page=1&limit=10
+
+### 3. GET ค้นหา (200)
+GET {{baseUrl}}/search?q=ฐานข้อมูล
+
+### 4. GET รายเล่ม (200)
+GET {{baseUrl}}/1
+
+### 5. POST สร้างหนังสือใหม่พร้อม isbn และ stock (201)
+# @name createBook
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Prisma 7 Practical Guide",
+  "author": "Dev Team",
+  "category": "database",
+  "price": 450,
+  "year": 2569,
+  "isbn": "978-616-000-001-1",
+  "stock": 5
+}
+
+### 6. POST สร้างหนังสือแบบไม่ส่ง isbn / stock (201)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Clean Architecture Note",
+  "author": "Sirimas",
+  "category": "programming",
+  "price": 320,
+  "year": 2569
+}
+
+### 7. POST ทดสอบ isbn ซ้ำ (409 Conflict)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "Duplicate ISBN Test",
+  "author": "Dev Team",
+  "category": "database",
+  "price": 400,
+  "year": 2569,
+  "isbn": "978-616-000-001-1",
+  "stock": 1
+}
+
+### 8. PATCH แก้ไขบางฟิลด์ (200) — เปลี่ยน 11 เป็น id ที่ได้จากข้อ 5
+PATCH {{baseUrl}}/11
+Content-Type: application/json
+
+{
+  "price": 490,
+  "stock": 12
+}
+
+### 9. DELETE ลบรายการทดสอบ (204) — เปลี่ยน 11 เป็น id ที่ได้จากข้อ 5
+DELETE {{baseUrl}}/11
+
+### 10. GET ID ที่ไม่มี (404 Not Found)
+GET {{baseUrl}}/999999
+
+### 11. PATCH ID ที่ไม่มี (404 Not Found)
+PATCH {{baseUrl}}/999999
+Content-Type: application/json
+
+{
+  "stock": 1
+}
+
+### 12. DELETE ID ที่ไม่มี (404 Not Found)
+DELETE {{baseUrl}}/999999
+
+### 13. GET id ผิดรูปแบบ (400 Bad Request)
+GET {{baseUrl}}/abc
+
+### 14. POST ข้อมูลผิดรูปแบบ (400 Bad Request)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "price": -10
+}
